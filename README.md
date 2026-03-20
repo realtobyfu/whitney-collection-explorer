@@ -1,5 +1,10 @@
 # Whitney Explorer
 
+![React Native](https://img.shields.io/badge/React%20Native-0.84.1-61DAFB?logo=react&logoColor=white)
+![React](https://img.shields.io/badge/React-19.2.3-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.11.0-339933?logo=node.js&logoColor=white)
+
 A React Native app for browsing the Whitney Museum of American Art's permanent collection — 27,000+ artworks, searchable and sortable, built from scratch against the museum's public API.
 
 ![Whitney Explorer demo](assets/demo.gif)
@@ -10,7 +15,7 @@ A React Native app for browsing the Whitney Museum of American Art's permanent c
 
 ## Stack
 
-React Native 0.79 (New Architecture) · TypeScript · React Navigation · `react-native-render-html`
+React Native 0.84.1 (New Architecture) · React 19.2.3 · TypeScript 5.8.3 · React Navigation · `react-native-render-html`
 
 ---
 
