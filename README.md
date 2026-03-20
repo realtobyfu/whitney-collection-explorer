@@ -2,7 +2,9 @@
 
 A React Native app for browsing the Whitney Museum of American Art's permanent collection — 27,000+ artworks, searchable and sortable, built from scratch against the museum's public API.
 
-<video src="assets/demo.mp4" autoplay loop muted playsinline width="360"></video>
+![Whitney Explorer demo](assets/demo.gif)
+
+[Download the full demo video](assets/demo.mp4)
 
 ---
 
