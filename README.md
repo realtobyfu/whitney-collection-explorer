@@ -1,97 +1,89 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Whitney Explorer
 
-# Getting Started
+A React Native app for browsing the Whitney Museum of American Art's permanent collection — 27,000+ artworks, searchable and sortable, built from scratch against the museum's public API.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+<video src="assets/demo.mp4" autoplay loop muted playsinline width="360"></video>
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Stack
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+React Native 0.79 (New Architecture) · TypeScript · React Navigation · `react-native-render-html`
 
-```sh
-# Using npm
-npm start
+---
 
-# OR using Yarn
-yarn start
+## Technical Highlights
+
+### State management with `useReducer`
+
+All fetch state — loading, error, pagination, search, and sort — lives in a single reducer in a custom `useArtworks` hook. State transitions are explicit and exhaustively typed rather than scattered across multiple `useState` calls.
+
+```ts
+type Action =
+  | { type: 'FETCH_START' }
+  | { type: 'FETCH_SUCCESS'; artworks: Artwork[]; totalCount: number }
+  | { type: 'FETCH_ERROR'; message: string }
+  | { type: 'SET_SORT'; sort: ArtworkSort }
+  | { type: 'SUBMIT_SEARCH'; query: string }
+  // ...
 ```
 
-## Step 2: Build and run your app
+### Stale closure prevention
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+`fetchPage` never reads from `state.*` internally — every caller passes current values as arguments. This avoids the hook trap where a memoized callback closes over stale state, which is especially tricky when sort and search can change independently.
 
-### Android
+### Request cancellation with `AbortController`
 
-```sh
-# Using npm
-npm run android
+Every fetch cancels the previous in-flight request before starting. Rapidly switching sort options or submitting searches won't produce race conditions or out-of-order results.
 
-# OR using Yarn
-yarn android
+### Custom query string builder
+
+The Whitney API is backed by [Ransack](https://github.com/activerecord-hackery/ransack) and requires bracket-syntax params (`q[s]`, `q[title_cont]`) sent literally. `URLSearchParams` percent-encodes brackets (`q%5Bs%5D`), which the API rejects. A small manual builder keeps keys unencoded while still encoding values:
+
+```ts
+function buildQueryString(params: Record<string, string>): string {
+  return Object.entries(params)
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+    .join('&');
+}
 ```
 
-### iOS
+The correct sort values (including that the API requires `RANDOM()`, not `random`) were found by inspecting live API responses directly.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### Virtualized grid with pagination
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+`FlatList` with a fixed `numColumns={2}` — kept static intentionally, since changing it at runtime forces a full unmount/remount cycle. Header and footer go in `ListHeaderComponent`/`ListFooterComponent` rather than a wrapping `ScrollView`, which avoids the nested virtualised list warning. Pagination renders an ellipsis-aware page picker.
 
-```sh
-bundle install
+### Platform-specific UI
+
+Sort uses `ActionSheetIOS` on iOS for the native feel. On Android, a custom `Modal` sheet renders instead. The presentation layer branches; the logic underneath doesn't.
+
+---
+
+## Project Structure
+
+```
+src/
+  models/Artwork.ts          — types and sort option definitions
+  services/artworkService.ts — API calls, query builder, snake_case mapping
+  hooks/useArtworks.ts       — all state logic (useReducer + AbortController)
+  screens/
+    CollectionScreen.tsx     — grid, search, sort, pagination
+    ArtworkDetailScreen.tsx  — detail view with rendered HTML description
+  components/
+    ArtworkGridItem.tsx      — thumbnail card
 ```
 
-Then, and every time you update your native dependencies, run:
+---
+
+## Running Locally
+
+Requires the [React Native environment](https://reactnative.dev/docs/set-up-your-environment) — Xcode for iOS, Android Studio for Android.
 
 ```sh
-bundle exec pod install
+npm install
+bundle exec pod install   # iOS native deps
+
+npm start                 # Metro bundler
+npm run ios               # or: npm run android
 ```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
